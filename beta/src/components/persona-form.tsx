@@ -8,14 +8,19 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SuggestionCard } from "@/components/editors";
 import { cn } from "@/lib/utils";
-import { FIELDS, MAX_EXTRA, PERSONAS, buildAbout, buildRole, type Answers, type FieldDef } from "@/lib/persona";
+import { FIELDS, MAX_EXTRA, PERSONAS, buildAbout, buildRole, type Answers, type FieldDef, fieldChunks } from "@/lib/persona";
 
-export function PersonaForm({ value, onChange }: { value: Answers; onChange: (a: Answers) => void }) {
+export type PersonaPart = "all" | "persona" | "extra" | number;
+
+export function PersonaForm({ value, onChange, part = "all" }: { value: Answers; onChange: (a: Answers) => void; part?: PersonaPart }) {
+  const showPersona = part === "all" || part === "persona";
+  const showExtra = part === "all" || part === "extra";
+  const fields = !value.persona ? [] : part === "all" ? FIELDS[value.persona] : typeof part === "number" ? (fieldChunks(value.persona)[part] ?? []) : [];
   const setField = (k: string, v: string | string[]) => onChange({ ...value, fields: { ...value.fields, [k]: v } });
   const summaryRole = buildRole(value);
   return (
     <div className="space-y-6">
-      <div className="space-y-2">
+      {showPersona && <div className="space-y-2">
         <Label>Which describes you?</Label>
         <div className="grid gap-3 sm:grid-cols-3">
           {PERSONAS.map((p) => (
@@ -28,13 +33,14 @@ export function PersonaForm({ value, onChange }: { value: Answers; onChange: (a:
             />
           ))}
         </div>
-      </div>
+      </div>}
 
       {value.persona && (
         <>
-          {FIELDS[value.persona].map((f) => (
+          {fields.map((f) => (
             <FieldInput key={`${value.persona}-${f.key}`} def={f} value={value.fields[f.key]} onChange={(v) => setField(f.key, v)} />
           ))}
+          {showExtra && <>
           <div className="space-y-2">
             <Label htmlFor="extra">Tell us more about yourself like interests, hobbies, and news outside your research you'd like to see (optional)</Label>
             <Textarea
@@ -54,6 +60,7 @@ export function PersonaForm({ value, onChange }: { value: Answers; onChange: (a:
               {buildAbout(value).split("\n").slice(2).join("\n") || "Fill in the questions above."}
             </pre>
           </div>
+          </>}
         </>
       )}
     </div>

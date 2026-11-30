@@ -6,8 +6,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { PersonaForm } from "@/components/persona-form";
-import { buildAbout, buildRole, emptyAnswers, missingFields, parseAbout, type Answers } from "@/lib/persona";
+import { PersonaForm, type PersonaPart } from "@/components/persona-form";
+import { buildAbout, buildRole, emptyAnswers, fieldChunks, missingFields, parseAbout, type Answers } from "@/lib/persona";
 import { Progress } from "@/components/ui/progress";
 import {
   HourSelect,
@@ -44,16 +44,30 @@ export const Route = createFileRoute("/onboarding")({
   component: Onboarding,
 });
 
-const STEPS = ["About you", "Topics", "Sources", "Delivery"];
 
 function Onboarding() {
   const { user } = Route.useRouteContext();
   const posthog = usePostHog();
-  const [step, setStep] = useState(0);
   const [fullName, setFullName] = useState("");
   const [answers, setAnswers] = useState<Answers>(emptyAnswers);
   const role = buildRole(answers);
   const about = buildAbout(answers);
+  // "About you" is split into small pages: persona, question groups, extra details.
+  const chunks = fieldChunks(answers.persona);
+  const aboutParts: PersonaPart[] = ["persona", ...chunks.map((_, i) => i), "extra"];
+  const [page, setPage] = useState(0);
+  const pages: { step: number; part?: PersonaPart; label: string }[] = [
+    ...aboutParts.map((part) => ({ step: 0, part, label: "About you" })),
+    { step: 1, label: "Topics" },
+    { step: 2, label: "Sources" },
+    { step: 3, label: "Delivery" },
+  ];
+  const current = pages[Math.min(page, pages.length - 1)]!;
+  const step = current.step;
+  const setStep = (fn: (s: number) => number) => {
+    setPage(fn);
+    window.scrollTo({ top: 0 });
+  };
   const [topics, setTopics] = useState<DraftTopic[]>([]);
   const [globalSources, setGlobalSources] = useState<string[]>([]);
   const [hour, setHour] = useState(8);
@@ -131,7 +145,14 @@ function Onboarding() {
   }, [step]);
 
   function canNext() {
-    if (step === 0) return missingFields(answers).length === 0;
+    if (step === 0) {
+      if (!answers.persona) return false;
+      const missing = missingFields(answers);
+      const part = current.part;
+      if (typeof part === "number") return !(chunks[part] ?? []).some((f) => missing.includes(f.label));
+      if (part === "extra") return missing.length === 0;
+      return true;
+    }
     if (step === 1) return topics.length >= 1 && topics.length <= MAX_TOPICS;
     return true;
   }
@@ -202,26 +223,27 @@ function Onboarding() {
   return (
     <div className="mx-auto max-w-2xl px-5 py-10">
       <div className="mb-2 flex justify-between text-sm text-muted-foreground">
-        <span>
-          Step {step + 1} of {STEPS.length}
+        <span className="font-semibold text-foreground">
+          {page} / {pages.length} done
         </span>
-        <span>{STEPS[step]}</span>
+        <span>{current.label}</span>
       </div>
-      <Progress value={((step + 1) / STEPS.length) * 100} className="h-1.5" />
+      <Progress value={(page / pages.length) * 100} className="h-1.5" />
 
       <div className="mt-8">
         {step === 0 && (
           <section className="space-y-5">
             <h1 className="text-4xl font-semibold">About you</h1>
-            <p className="text-muted-foreground">This helps us pick news that fits your life.</p>
-            <div className="space-y-2">
-              <Label htmlFor="name">Full name</Label>
-              <Input id="name" maxLength={100} value={fullName} onChange={(e) => setFullName(e.target.value)} />
-            </div>
-            <PersonaForm value={answers} onChange={setAnswers} />
-            {answers.persona && missingFields(answers).length > 0 && (
-              <p className="text-sm text-muted-foreground">Still needed: {missingFields(answers).join(", ")}.</p>
+            <p className="rounded-lg border-l-4 border-primary bg-muted/60 p-3 text-sm">
+              The more details you share, the better we can pick your news and explain why each story matters to you.
+            </p>
+            {current.part === "persona" && (
+              <div className="space-y-2">
+                <Label htmlFor="name">Full name</Label>
+                <Input id="name" maxLength={100} value={fullName} onChange={(e) => setFullName(e.target.value)} />
+              </div>
             )}
+            <PersonaForm value={answers} onChange={setAnswers} part={current.part ?? "persona"} />
           </section>
         )}
 
@@ -311,10 +333,10 @@ function Onboarding() {
       </div>
 
       <div className="mt-10 flex justify-between gap-3">
-        <Button variant="ghost" disabled={step === 0 || saving} onClick={() => setStep((s) => s - 1)}>
+        <Button variant="ghost" disabled={page === 0 || saving} onClick={() => setStep((s) => s - 1)}>
           Back
         </Button>
-        {step < 3 ? (
+        {page < pages.length - 1 ? (
           <Button size="lg" disabled={!canNext()} onClick={() => setStep((s) => s + 1)}>
             Next
           </Button>

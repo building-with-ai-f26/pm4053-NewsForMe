@@ -139,3 +139,13 @@ export function parseAbout(about: string | null | undefined): Answers | null {
   }
   return { persona, fields, extra: map.get("Extra details") ?? "" };
 }
+
+/** Splits a persona's questions into small pages for the step-by-step signup. */
+export const CHUNK_SIZE = 3;
+export function fieldChunks(p: Persona | null): FieldDef[][] {
+  if (!p) return [];
+  const list = FIELDS[p];
+  const out: FieldDef[][] = [];
+  for (let i = 0; i < list.length; i += CHUNK_SIZE) out.push(list.slice(i, i + CHUNK_SIZE));
+  return out;
+}
