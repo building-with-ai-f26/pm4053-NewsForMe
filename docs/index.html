@@ -229,11 +229,12 @@
     <section id="prd">
       <h2>Living PRD (Product Requirements Document)</h2>
       <p class="meta">
-        <strong>v3</strong> &mdash; 23 Nov 2026. Supersedes v2 (14 Nov) and v1
-        (Build 1, 9 Nov). Two changes: the product grew a signed-in homepage on
-        20 Nov, so it is no longer email-only; and the claim in section 6 that it had
-        no users was wrong and is corrected there with figures from the database. The
-        Build 1 log below is left exactly as written.
+        <strong>v4</strong> &mdash; 30 Nov 2026. Supersedes v3 (23 Nov), v2 (14 Nov)
+        and v1 (Build 1, 9 Nov). This revision is driven by user testing rather than
+        by what got built: signup was rebuilt into short pages because testers found
+        it overwhelming, and the new section 7 records what that testing changed and
+        what it has not yet proved. The Build 1 log below is left exactly as
+        written.
       </p>
 
       <div class="callout callout-warn">
@@ -305,15 +306,18 @@
       <h3>2. The Core Workflow</h3>
       <p>
         Sign in is a passwordless email link. There is no password to create, forget
-        or leak. First sign-in goes to a four-step wizard, which saves nothing until
-        the final step:
+        or leak. First sign-in goes to a wizard that saves nothing until the final
+        step. It had four steps until 29 Nov, when the first one was broken into
+        short pages after testing &mdash; see section 7. The four stages are
+        unchanged:
       </p>
       <table class="tbl">
         <thead><tr><th>Step</th><th>What the user does</th></tr></thead>
         <tbody>
           <tr><td><strong>1. About you</strong></td>
-              <td>Pick a persona, then answer that persona&rsquo;s questions. This text
-                  is what every later suggestion is generated from.</td></tr>
+              <td>Pick a persona, then answer that persona&rsquo;s questions, now
+                  spread over pages of three questions each. This text is what every
+                  later suggestion is generated from.</td></tr>
           <tr><td><strong>2. Topics</strong></td>
               <td>The backend proposes topics from the profile. The user keeps the
                   ones they want and adds their own. Hard limit of five, enforced in
@@ -732,6 +736,105 @@
         cheap to fix now rather than after launch. Both are Build 3 items.
       </p>
 
+      <h3>7. Build 4: What Testing Changed</h3>
+      <p class="meta">
+        <strong>Track B &mdash; user experience.</strong> Chosen over Track A because
+        the failure it targets is already measurable. 25 people have signed up and 6
+        of them never finished setting the product up. Output quality can be argued
+        about; a quarter of arrivals giving up before they ever receive a brief is a
+        fact sitting in the database.
+      </p>
+
+      <h4>What testers said</h4>
+      <p>
+        The consistent complaint was that signup was <strong>too long and
+        overwhelming</strong>, and the recommendation was specific: break it into
+        steps so a person does one thing at a time, instead of meeting a single long
+        page. That is a complaint about density, not about any individual question,
+        and it matched the abandonment the database was already showing.
+      </p>
+
+      <h4>What shipped, 29 November</h4>
+      <p>
+        The &ldquo;About you&rdquo; step no longer exists as one page. The persona
+        picker and name get a page of their own, the persona&rsquo;s questions are
+        dealt out in groups of three, and the optional free-text box gets a final
+        page. Four changes went with it:
+      </p>
+      <ul>
+        <li>The progress label changed from <em>Step 1 of 4</em> to an
+          <strong>&ldquo;x / y done&rdquo; counter</strong> with a matching bar, so
+          the number that moves is work completed rather than which screen you are
+          looking at.</li>
+        <li><strong>Validation is now per page.</strong> Previously the whole of step
+          one had to be complete before the user could move at all; a single blank
+          field left the Next button dead with no clear culprit. Now each page gates
+          only on its own questions.</li>
+        <li><strong>The page scrolls to the top on every advance.</strong>
+          Previously a user who had scrolled down a long form stayed scrolled down
+          when the next step rendered, which is exactly the kind of thing that reads
+          as &ldquo;nothing happened.&rdquo;</li>
+        <li>A short note at the top explains <em>why</em> the questions are being
+          asked &mdash; that more detail buys better picks and better
+          <em>Why it matters</em> lines.</li>
+      </ul>
+
+      <h4>Before and after, by persona</h4>
+      <table class="tbl">
+        <thead><tr><th>Persona</th><th>Questions</th><th>Longest page before</th>
+          <th>Longest page after</th><th>Pages before &rarr; after</th></tr></thead>
+        <tbody>
+          <tr><td>Student</td><td>10</td><td>10 questions</td><td>3</td><td>4 &rarr; 9</td></tr>
+          <tr><td>Working professional</td><td>4</td><td>4 questions</td><td>3</td><td>4 &rarr; 7</td></tr>
+          <tr><td><strong>Academia</strong> &mdash; the primary user</td><td>3</td>
+            <td>3 questions</td><td>3</td><td>4 &rarr; 6</td></tr>
+        </tbody>
+      </table>
+      <div class="callout callout-warn">
+        <p style="margin:0 0 8px"><strong>The fix is sized for the worst case, and the
+          primary user pays for it.</strong></p>
+        <p style="margin:0">
+          The table is the uncomfortable part of this week. Splitting pages at three
+          questions genuinely rescues the student path, which was asking ten questions
+          on one screen. But the academia persona &mdash; the one this product is for,
+          the one Roshni and Siddhi are &mdash; only ever had three questions. Its
+          longest page is three questions before and three after. What changed for
+          that user is that signup went from four steps to six. The complaint was
+          &ldquo;too long and overwhelming&rdquo;; the fix reliably addresses
+          <em>overwhelming</em> and, for the primary persona, makes <em>long</em>
+          slightly worse. Whether that trade is right is an empirical question, and
+          the honest position is that this page cannot yet answer it.
+        </p>
+      </div>
+
+      <h4>What the evidence does and does not show</h4>
+      <table class="tbl">
+        <tbody>
+          <tr><td>Baseline completion, all signups to 29 Nov</td>
+              <td><strong>19 of 25, or 76%</strong></td></tr>
+          <tr><td>Signups since the new flow went live</td>
+              <td><strong>Zero</strong></td></tr>
+          <tr><td>Where people abandoned, under either flow</td>
+              <td><strong>Unknown</strong></td></tr>
+        </tbody>
+      </table>
+      <p>
+        Two limits, stated plainly rather than buried. The change went live at 22:52
+        on 29 November and nobody has started signup since, so there is no after-number
+        and 76% is a baseline to beat rather than a result. And the drop-off point has
+        never been visible: onboarding fires a single
+        <code>onboarding_completed</code> event at the very end, so the analytics can
+        say that six people quit but not which question they quit on. Instrumenting
+        each page is now the highest-value thing left, because without it the next
+        version of this section will be another before-number with no after.
+      </p>
+      <p class="meta">
+        This is the second week running that the limiting factor has been
+        instrumentation rather than product work &mdash; the signed-in homepage
+        shipped unmeasured in Build 3, and signup is unmeasured now. The pattern is
+        worth naming: features are being built faster than the means to judge them.
+      </p>
+
     </section>
 
     <!-- WEEKLY BUILD LOG -->
@@ -951,12 +1054,38 @@
       <div class="log-entry">
         <h3>Build 4 &middot; Test.py: Choose Track A or Track B (Due Nov 30)</h3>
         <ul>
-          <li><strong>Chosen track:</strong> leaning Track A &mdash; relevance is a
-            domain-quality question, and &ldquo;is this paper actually for this
-            researcher?&rdquo; is exactly a 10-case eval with messy and adversarial
-            cases (off-field papers that match a keyword).</li>
-          <li><strong>Results and improvements:</strong> [Before/after evidence]</li>
-          <li><strong>PRD v4 changes:</strong> [What the evidence changed]</li>
+          <li><strong>Chosen track: B, user experience.</strong> Build 3 had this
+            entry leaning Track A. That changed once the database was read properly:
+            6 of 25 signups never finished setting the product up, so the biggest
+            risk is not whether the brief is good, it is that a quarter of arrivals
+            never get one.</li>
+          <li><strong>What testing found:</strong> signup was too long and
+            overwhelming, and testers asked for it to be broken into steps so they
+            could do one thing at a time instead of facing a single long page.</li>
+          <li><strong>What shipped, 29 Nov:</strong> &ldquo;About you&rdquo; split
+            into short pages &mdash; persona and name, then the persona&rsquo;s
+            questions in groups of three, then the optional free-text box. The
+            progress label became an &ldquo;x / y done&rdquo; counter instead of
+            &ldquo;Step 1 of 4&rdquo;. Validation became per page, so one blank field
+            no longer deadens Next with no visible cause. The view now scrolls to the
+            top on each advance, which it did not before. And a short note explains
+            why the questions are being asked. Verified live in the deployed bundle
+            on <a href="https://newsforme.fyi">newsforme.fyi</a>, not just merged.</li>
+          <li><strong>What broke / changed in PRD:</strong> new section 7 holds the
+            testing evidence, section 2 no longer calls signup a four-step wizard, and
+            the PRD is at v4. The awkward finding is in section 7: splitting at three
+            questions rescues the student path, which had ten questions on one screen,
+            but the academia persona &mdash; the primary user &mdash; only ever had
+            three. For them the fix adds two page transitions and removes nothing.
+            &ldquo;Overwhelming&rdquo; is addressed; &ldquo;long&rdquo; got slightly
+            worse for the user the product is actually for.</li>
+          <li><strong>What this week could not prove:</strong> nobody has signed up
+            since the change went live at 22:52 on 29 Nov, so the 76% baseline
+            completion rate has no after-number yet. And onboarding still fires one
+            event at the very end, so the analytics can say six people quit but not
+            where. That instrumentation is the first task of Build 5 &mdash; it is the
+            second week running that measurement, not building, has been the limiting
+            factor.</li>
           <li><strong>Cost &amp; time this week:</strong> $[0.00] &middot; [0] hours</li>
         </ul>
       </div>
