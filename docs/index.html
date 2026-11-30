@@ -772,14 +772,58 @@
         class project, not published on the open web.
       </p>
 
-      <h4>What testers said</h4>
+      <h4>The three friction points, and what shipped for each</h4>
+      <table class="tbl">
+        <thead><tr><th>What testers hit</th><th>What shipped</th><th>When</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>The bio was one big text box.</strong> People did not know how
+              much to write, or what kind of detail would actually be used.</td>
+            <td>Replaced with pointed questions per persona &mdash; for a researcher:
+              level, field of research, and the research in a few words &mdash; with
+              free text demoted to one optional box at the end.</td>
+            <td>13 Nov</td>
+          </tr>
+          <tr>
+            <td><strong>Signup ended on nothing.</strong> Finishing produced no
+              confirmation, so a long setup felt anticlimactic and left people unsure
+              it had worked at all.</td>
+            <td>A confirmation screen: a sample brief is on its way within about two
+              minutes, and the first real brief arrives tomorrow or the day after at
+              the chosen hour. Buttons through to the homepage and profile followed.</td>
+            <td>16 Nov,<br />buttons 20 Nov</td>
+          </tr>
+          <tr>
+            <td><strong>Signup was too long and overwhelming.</strong> Testers asked
+              to do one thing at a time instead of meeting a single long page.</td>
+            <td>&ldquo;About you&rdquo; split into pages of three questions, with an
+              &ldquo;x / y done&rdquo; counter, per-page validation and scroll-to-top.
+              Detailed below.</td>
+            <td>29 Nov</td>
+          </tr>
+        </tbody>
+      </table>
       <p>
-        The consistent complaint was that signup was <strong>too long and
-        overwhelming</strong>, and the recommendation was specific: break it into
-        steps so a person does one thing at a time, instead of meeting a single long
-        page. That is a complaint about density, not about any individual question,
-        and it matched the abandonment the database was already showing.
+        The first two came out of earlier rounds with the same testers and were fixed
+        before this week; they are recorded here because the three belong together.
+        Every one is a complaint about the <em>shape</em> of the setup rather than
+        about any individual question &mdash; too open, then too silent, then too
+        dense. <strong>Nobody has ever objected to what is being asked.</strong> That
+        is worth saying plainly, because the questions are the part that makes the
+        briefs work.
       </p>
+      <div class="callout">
+        <p style="margin:0">
+          <strong>The first fix caused the third.</strong> Turning one text box into
+          three to ten pointed questions is what made the page long enough to
+          overwhelm people six days later. That is not an argument against the
+          change &mdash; structured answers are why a brief can say
+          <em>why it matters</em> to a specific researcher &mdash; but it is the
+          clearest thing this testing has shown: fixing a vagueness problem bought a
+          density problem, and the density problem then needed its own fix. Each
+          round of testing has found the consequence of the last one.
+        </p>
+      </div>
 
       <h4>What shipped, 29 November</h4>
       <p>
