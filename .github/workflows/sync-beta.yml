@@ -58,12 +58,18 @@ jobs:
       - name: Guard - refuse secrets
         run: |
           # The course repo is public. Fail rather than publish a credential.
-          # Supabase *publishable* keys are meant to ship in client code and
-          # are deliberately not matched here; service-role keys are.
-          if grep -rIlE 'service_role|SUPABASE_SERVICE|BEGIN [A-Z ]*PRIVATE KEY|sk-ant-|sk-or-v1-[A-Za-z0-9]{20}' \
+          # Supabase *publishable* keys (sb_publishable_...) are meant to ship in
+          # client code and are deliberately not matched; service-role keys are.
+          # A service-role key IS a JWT, so the JWT shape is what we match, not the
+          # bare words "service_role" -- those appear legitimately in SQL grants
+          # and migration notes, and matching them blocked a sync on 3 Dec 2026
+          # over a planning document. Matching the JWT shape is also strictly
+          # stronger: the old pattern missed a pasted key unless the surrounding
+          # variable happened to be named SUPABASE_SERVICE*.
+          if grep -rIlE 'SUPABASE_SERVICE|service_role_key|BEGIN [A-Z ]*PRIVATE KEY|sk-ant-|sk-or-v1-[A-Za-z0-9]{20}|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}' \
                "${TARGET_DIR}" 2>/dev/null | grep -q .; then
             echo "::error::Possible secret in synced files. Nothing committed."
-            grep -rIlE 'service_role|SUPABASE_SERVICE|BEGIN [A-Z ]*PRIVATE KEY|sk-ant-|sk-or-v1-[A-Za-z0-9]{20}' "${TARGET_DIR}" || true
+            grep -rIlE 'SUPABASE_SERVICE|service_role_key|BEGIN [A-Z ]*PRIVATE KEY|sk-ant-|sk-or-v1-[A-Za-z0-9]{20}|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}' "${TARGET_DIR}" || true
             exit 1
           fi
           if find "${TARGET_DIR}" -name '.env' -o -name '.env.*' ! -name '.env.example' | grep -q .; then
