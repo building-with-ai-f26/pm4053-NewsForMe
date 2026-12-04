@@ -229,12 +229,13 @@
     <section id="prd">
       <h2>Living PRD (Product Requirements Document)</h2>
       <p class="meta">
-        <strong>v4</strong> &mdash; 30 Nov 2026. Supersedes v3 (23 Nov), v2 (14 Nov)
-        and v1 (Build 1, 9 Nov). This revision is driven by user testing rather than
-        by what got built: signup was rebuilt into short pages because testers found
-        it overwhelming, and the new section 7 records what that testing changed and
-        what it has not yet proved. The Build 1 log below is left exactly as
-        written.
+        <strong>v5</strong> &mdash; 3 Dec 2026. Supersedes v4 (30 Nov), v3 (23 Nov), v2 (14 Nov)
+        and v1 (Build 1, 9 Nov). v4 was driven by user testing: signup was rebuilt
+        into short pages because testers found it overwhelming, and section 7 records
+        what that testing changed and what it has not yet proved. v5 adds what shipped
+        on 2 December &mdash; My News Map is built and running, and the two privacy
+        disclosures section 6 raised are closed. The Build 1 log below is left exactly
+        as written.
       </p>
 
       <div class="callout callout-warn">
@@ -344,7 +345,8 @@
         <strong>The signed-in homepage, added 20 Nov.</strong> Two tabs. <em>Today&rsquo;s
         top news</em> reads the stories saved alongside the user&rsquo;s most recent
         brief and shows each with its <em>Why it matters</em> line; <em>My News Map</em>
-        is locked and labelled coming soon. This changes the shape of the product
+        was a locked placeholder until 2 Dec and is now built &mdash; see below. This
+        changes the shape of the product
         rather than its skin. v2 argued that the brief should arrive without the user
         opening anything, and listed that as the reason the weekly-pull model had
         failed. The homepage is an argument that there is something worth coming back
@@ -352,6 +354,35 @@
         place for it to persist &mdash; but it is a real change of position and it is
         recorded here as one.
       </p>
+      <p>
+        <strong>My News Map, built 2 Dec.</strong> The second tab is no longer a
+        placeholder. It draws the user&rsquo;s stories as a map across four time
+        columns &mdash; today, this week, earlier, and a year or more back &mdash;
+        with each storyline as a row, and links between stories typed as
+        <em>led to</em>, <em>same event</em>, <em>same entity</em> or <em>same
+        theme</em>. Selecting a story lights up everything connected to it. This is
+        the first part of the product that answers a different question from the
+        brief: not <em>what happened today</em> but <em>what is this the latest
+        instalment of</em>. n8n writes the map, the page only reads and lays it out.
+        As of today there are <strong>34 maps stored for all 18 active
+        readers</strong>, so this is running, not staged.
+      </p>
+      <div class="callout">
+        <p style="margin:0">
+          <strong>The map is defended by a versioned contract, and the tests check
+          meaning rather than shape.</strong> Stored maps are parsed through a schema
+          labelled <em>MAP CONTRACT v1</em>, and <code>parseStoryMap()</code> returns
+          null for anything that does not satisfy it. Some of its 16 tests check
+          structure, but the interesting ones check sense: a <em>led to</em> link
+          pointing from a newer story to an older one is rejected, because causality
+          cannot run backwards; a turning point with no sources is rejected; a story
+          filed in the wrong time column is rejected. The thing writing this column is
+          a model, and a model will eventually assert that a 2026 story caused a 2024
+          one. The schema is where that gets caught instead of being drawn on screen
+          as fact. This is the same instinct as <code>parseTopStories()</code> in
+          Build 3, grown into something with a version number.
+        </p>
+      </div>
 
       <h3>3. Sources Are Chosen by the User, Not the App</h3>
       <p>
@@ -673,15 +704,18 @@
         </p>
       </div>
       <table class="tbl">
-        <thead><tr><th>From the database, 23 Nov 2026</th><th></th></tr></thead>
+        <thead><tr><th>From the database, updated 3 Dec 2026</th><th></th></tr></thead>
         <tbody>
           <tr><td>Accounts created</td>
-              <td>22 &mdash; first on 27 Oct, most recent on 19 Nov</td></tr>
+              <td>25 &mdash; first on 27 Oct, most recent on 29 Nov</td></tr>
           <tr><td>Finished onboarding</td>
-              <td>18, so four signed up and stopped partway</td></tr>
-          <tr><td>Delivery switched on</td><td>21</td></tr>
+              <td>19, so six signed up and stopped partway</td></tr>
+          <tr><td>Delivery switched on</td><td>24</td></tr>
           <tr><td>Briefs sent, all time</td>
-              <td>198, every one with status <code>sent</code> and not a single failure</td></tr>
+              <td><strong>378</strong>, every one with status <code>sent</code> and
+                  still not a single failure</td></tr>
+          <tr><td>Story maps stored</td>
+              <td>34, covering all 18 active readers, first written 2 Dec</td></tr>
           <tr><td>Briefs per day now</td><td>15 to 17, every day</td></tr>
           <tr><td>Stored preferences</td><td>78 topics and 666 sources</td></tr>
         </tbody>
@@ -744,10 +778,22 @@
           broadly than it was meant. It needs to separate what is tracked on the site
           from what is tracked in the email.</li>
       </ul>
-      <p class="meta">
-        Neither is an emergency at zero outside users, which is precisely why both are
-        cheap to fix now rather than after launch. Both are Build 3 items.
-      </p>
+      <div class="callout">
+        <p style="margin:0 0 8px"><strong>Both were fixed on 2 December, and the fix
+          went further than what was asked for here.</strong></p>
+        <p style="margin:0">
+          The privacy page now names PostHog in the sub-processor list and states
+          outright that it receives the account id, the email address and the name.
+          The misleading sentence is gone, replaced by a plain line that buttons and
+          links clicked on the site are recorded automatically. Beyond the two items
+          raised above, the page also now discloses the cookie and local-storage
+          identifier PostHog sets, links to PostHog&rsquo;s own privacy policy,
+          declares Lovable&rsquo;s visitor analytics as a second analytics vendor,
+          and honours Global Privacy Control. Writing a disclosure gap down in public
+          turned out to be a good way to get it closed properly rather than
+          minimally.
+        </p>
+      </div>
 
       <h3>7. Build 4: What Testing Changed</h3>
       <p class="meta">
@@ -886,15 +932,19 @@
           <tr><td>Baseline completion, all signups to 29 Nov</td>
               <td><strong>19 of 25, or 76%</strong></td></tr>
           <tr><td>Signups since the new flow went live</td>
-              <td><strong>Zero</strong></td></tr>
+              <td><strong>Still zero</strong>, rechecked 3 Dec &mdash; four days on</td></tr>
           <tr><td>Where people abandoned, under either flow</td>
               <td><strong>Unknown</strong></td></tr>
         </tbody>
       </table>
       <p>
         Two limits, stated plainly rather than buried. The change went live at 22:52
-        on 29 November and nobody has started signup since, so there is no after-number
-        and 76% is a baseline to beat rather than a result. And the drop-off point has
+        on 29 November and, rechecked on 3 December, nobody has started signup in the
+        four days since, so there is no after-number and 76% is a baseline to beat
+        rather than a result. Four days of no new signups at all is its own finding:
+        the 18 existing readers are being served reliably, and nothing is bringing
+        new ones in. Acquisition, not onboarding, may be the real constraint &mdash;
+        and a rebuilt signup flow cannot be judged by people who never reach it. And the drop-off point has
         never been visible: onboarding fires a single
         <code>onboarding_completed</code> event at the very end, so the analytics can
         say that six people quit but not which question they quit on. Instrumenting
@@ -1169,7 +1219,40 @@
       <div class="log-entry">
         <h3>Build 5 &middot; Ship.installer: Launch Ops, Rollback &amp; 2-Min Video (Due Dec 7)</h3>
         <ul>
-          <li><strong>Launch Ops &amp; Safety:</strong> [Verified no exposed keys, set spend cap, tested 2-minute rollback]</li>
+          <li><strong>Shipped 2 Dec: My News Map.</strong> The locked tab from Build 3
+            is now a working map &mdash; stories laid out across four time columns,
+            one row per storyline, links typed as <em>led to</em>, <em>same event</em>,
+            <em>same entity</em> or <em>same theme</em>, and a selected story lighting
+            up everything it touches. Roughly 1,000 lines across five components plus
+            a layout engine, behind a versioned schema with 16 tests. 34 maps are
+            stored for all 18 active readers, so it is running rather than staged.
+            Section 2 has the detail and the reason the schema matters.</li>
+          <li><strong>Shipped 2 Dec: the privacy disclosures closed.</strong> Both
+            gaps section 6 raised on 16 Nov are fixed, and more thoroughly than was
+            asked: PostHog named as a sub-processor, the email disclosure stated
+            outright, the misleading click sentence replaced, plus the cookie
+            identifier, Lovable&rsquo;s analytics, and Global Privacy Control.</li>
+          <li><strong>Launch ops &amp; safety:</strong> one real incident this week.
+            The automated mirror into <code>beta/</code> <strong>failed on 3 Dec</strong>
+            and had been failing since 06:43. The secret guard matched the bare words
+            <code>service_role</code> in two SQL <code>grant</code> lines inside a
+            planning document &mdash; a Postgres role name, not a credential. The
+            guard was right to stop rather than guess; the pattern was wrong. A
+            service-role key <em>is</em> a JWT, so the guard now matches the JWT shape
+            instead. Tested against the whole source tree, now clean, and against six
+            planted credentials, all caught. It is not a loosening: the old pattern
+            <strong>missed a pasted service-role JWT</strong> unless the variable
+            happened to be named <code>SUPABASE_SERVICE*</code>. A guard that cries
+            wolf gets switched off, so a false positive is a real failure and is
+            logged as one. <em>Still to do:</em> spend cap and a timed rollback
+            test.</li>
+          <li><strong>Third surface shipped without analytics.</strong> The News Map
+            carries no events at all, after the homepage in Build 3 and onboarding in
+            Build 4. Three for three. This has stopped being an oversight and is now
+            simply how this project works, so Build 5 either instruments all three or
+            states plainly that the product is being steered on delivery reliability
+            and the author&rsquo;s own judgement rather than on usage. Pretending it
+            will be fixed next week has not been true three times.</li>
           <li><strong>2-Minute Video &amp; Final Polish:</strong> [Link/embed above]</li>
           <li><strong>Cost &amp; time this week:</strong> $[0.00] &middot; [0] hours</li>
         </ul>
