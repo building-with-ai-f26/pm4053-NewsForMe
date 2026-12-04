@@ -57,7 +57,7 @@ export function MagicLinkForm({ cta = "Send my code" }: { cta?: string }) {
         .select("onboarding_complete")
         .eq("id", data.session.user.id)
         .maybeSingle();
-      navigate({ to: profile?.onboarding_complete ? "/settings" : "/onboarding", replace: true });
+      navigate({ to: profile?.onboarding_complete ? "/" : "/onboarding", replace: true });
     } catch {
       toast.error("That code did not work. Check it, or ask for a new one.");
     } finally {

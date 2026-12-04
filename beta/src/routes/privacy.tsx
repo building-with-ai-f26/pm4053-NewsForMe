@@ -15,7 +15,7 @@ export const Route = createFileRoute("/privacy")({
   component: Privacy,
 });
 
-const UPDATED = "October 27, 2026";
+const UPDATED = "November 30, 2026";
 const CONTACT = "hello@newsforme.fyi";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -51,8 +51,9 @@ function Privacy() {
           </li>
         </ul>
         <p>
-          We do not ask for your password, phone number, address, or payment details. We do not
-          track which links you click.
+          We do not ask for your password, phone number, address, or payment details. When you use
+          this website, we record how you use it, such as pages you visit and buttons or links you
+          click. The sections below explain this.
         </p>
       </Section>
 
@@ -87,7 +88,74 @@ function Privacy() {
             email address and the email content.
           </li>
           <li>Our website host serves this site. It may keep basic visit logs.</li>
+          <li>
+            <strong>PostHog</strong> helps us see how people use this website and fix problems.
+            See the section below.
+          </li>
+          <li>
+            <strong>Google Fonts</strong> supplies the fonts on this site. When a page loads, your
+            browser asks Google for the fonts, so Google receives your IP address and basic
+            request and browser details.
+          </li>
         </ul>
+      </Section>
+
+      <Section title="How we measure use of this website">
+        <p>
+          We use PostHog to understand how people use this website. When you are signed in,
+          PostHog receives your account ID, your email address, and your name when we have it.
+        </p>
+        <p>It also receives:</p>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>The pages you visit.</li>
+          <li>Buttons and links you click on this website, recorded automatically.</li>
+          <li>Your browser, device, and similar technical details.</li>
+          <li>
+            Key actions: signing in, finishing setup, saving your profile, unsubscribing or
+            resubscribing, and deleting your account.
+          </li>
+          <li>Errors that happen on the site.</li>
+          <li>
+            Details about topic and source suggestion requests: how many were asked for or
+            returned, whether they worked, and how long they took. It does not get your role or
+            your note about yourself from these requests.
+          </li>
+        </ul>
+        <p>
+          PostHog stores an identifier in a cookie and in your browser's local storage, so it can
+          link your visits. You can read{" "}
+          <a href="https://posthog.com/privacy" target="_blank" rel="noopener noreferrer" className="text-link underline underline-offset-2">
+            PostHog's privacy policy
+          </a>
+          .
+        </p>
+        <p>
+          This is about using the website. It does not cover links inside your emails.
+        </p>
+        <p>
+          We also use Lovable's visitor analytics. It uses no cookies, stores nothing on your
+          device, does not keep IP addresses, and does not identify you. Lovable collects this data
+          for us.{" "}
+          <a href="https://lovable.dev/privacy" target="_blank" rel="noopener noreferrer" className="text-link underline underline-offset-2">
+            Lovable's privacy policy
+          </a>{" "}
+          explains how it handles it.
+        </p>
+        <p>
+          It records the pages visited, where visitors came from, their country, browser, operating
+          system and device type, how long they stay, how fast pages load, errors, and clicks.
+          Detailed data is kept for 90 days and daily summaries for a year.
+        </p>
+        <p>
+          We record clicks and other actions for every visitor, unless your browser sends a Global
+          Privacy Control signal. We count basic visit statistics for every visitor: pages visited,
+          time on page, page speed and errors. This uses no cookies and does not identify you.
+        </p>
+        <p>
+          Our hosting provider sets one strictly necessary cookie. It makes sure every page you
+          load comes from the same version of the site. It holds no information about you and
+          expires within 7 days.
+        </p>
       </Section>
 
       <Section title="Your choices">

@@ -1,5 +1,6 @@
 import type { LogAttributes } from "posthog-js";
 import { parseTopStories, type TopStory } from "./domain";
+import { parseStoryMap, type StoryMap } from "./story-map";
 import { DEMO_URL, SUGGEST_URL, supabase } from "./supabase";
 
 export type DraftTopic = {
@@ -211,4 +212,28 @@ export async function saveAllSettings(
   const { error } = await supabase.from("profiles").update(profile).eq("id", userId);
   if (error) throw error;
   await replaceTopicsAndSources(userId, topics, globalSources);
+}
+
+
+/** Newest ready story map for the user, checked against MAP CONTRACT v1, plus their topic names. Null map when missing or invalid. */
+export async function fetchLatestStoryMap(userId: string): Promise<{ map: StoryMap | null; topics: string[] }> {
+  try {
+    const [maps, topics] = await Promise.all([
+      supabase
+        .from("story_maps")
+        .select("map_json,map_date")
+        .eq("user_id", userId)
+        .eq("status", "ready")
+        .order("map_date", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      supabase.from("topics").select("name,position").eq("user_id", userId).order("position"),
+    ]);
+    const names = (topics.data ?? []).map((t) => String(t.name ?? "")).filter(Boolean);
+    const map = maps.error || !maps.data ? null : parseStoryMap(maps.data.map_json);
+    return { map, topics: names };
+  } catch {
+    // The story_maps table may not exist yet; treat as no map.
+    return { map: null, topics: [] };
+  }
 }

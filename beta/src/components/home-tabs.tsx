@@ -1,22 +1,24 @@
 import { useEffect, useState } from "react";
-import { Lock } from "lucide-react";
+import { NewsMap } from "@/components/news-map/news-map";
 import { fetchLatestBriefing, type LatestBriefing } from "@/lib/api";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
 type Tab = "news" | "map";
 
-/** Signed-in homepage: today's top stories from the latest brief, plus a locked preview of what's next. */
+/** Signed-in homepage: today's top stories from the latest brief, plus My News Map. */
 export function HomeTabs() {
   const [tab, setTab] = useState<Tab>("news");
   const [briefing, setBriefing] = useState<LatestBriefing | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     supabase.auth.getUser().then(async ({ data }) => {
       const user = data.user;
       if (!user || cancelled) return;
+      setUserId(user.id);
       const latest = await fetchLatestBriefing(user.id);
       if (cancelled) return;
       setBriefing(latest);
@@ -28,21 +30,24 @@ export function HomeTabs() {
   }, []);
 
   return (
-    <div className="mx-auto w-full max-w-2xl">
+    <div
+      className={cn(
+        tab === "map"
+          ? "relative left-1/2 w-[min(72rem,calc(100vw-2.5rem))] -translate-x-1/2"
+          : "mx-auto w-full max-w-2xl",
+      )}
+    >
       <div className="flex justify-center gap-2" role="tablist" aria-label="Your news">
         <TabButton active={tab === "news"} onClick={() => setTab("news")}>
           Today's top news
         </TabButton>
         <TabButton active={tab === "map"} onClick={() => setTab("map")}>
-          <span className="inline-flex items-center gap-1.5">
-            My News Map
-            <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-          </span>
+          My News Map
         </TabButton>
       </div>
 
       {tab === "news" ? (
-        <div className="mt-6 rounded-xl border border-border bg-card p-6 shadow-card sm:p-8">
+        <div className="mx-auto mt-6 max-w-2xl rounded-xl border border-border bg-card p-6 shadow-card sm:p-8">
           {!loaded ? (
             <p className="text-sm text-muted-foreground">Loading your stories...</p>
           ) : briefing && briefing.stories.length > 0 ? (
@@ -87,17 +92,9 @@ export function HomeTabs() {
             </div>
           )}
         </div>
-      ) : (
-        <div className="mt-6 rounded-xl border border-border bg-card p-10 text-center shadow-card">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-muted">
-            <Lock className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-          </div>
-          <h3 className="mt-4 text-2xl">My News Map</h3>
-          <p className="mx-auto mt-2 max-w-sm text-muted-foreground">
-            Coming soon. A map of the topics and stories you follow, and how they connect.
-          </p>
-        </div>
-      )}
+      ) : userId ? (
+        <NewsMap userId={userId} />
+      ) : null}
     </div>
   );
 }

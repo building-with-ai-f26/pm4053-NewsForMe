@@ -13,3 +13,6 @@
 - Persona answers (student, professional, academia) are stored only as generated text in profiles.role and profiles.about, with a marker first line so the app can read them back; keeps the n8n backend unchanged.
 - Keep typography and palette in global CSS tokens and load fonts in the root head so all pages share the same theme.
 - Visual theme follows Substack: white page, near-black text, orange #FF6719 for buttons and accents (a darker orange "link" token for small orange text), system sans headings and UI with Inter as fallback, and Spectral serif for reading text. Selected chips use dark pills.
+- My News Map reads only public.story_maps (written by n8n with MAP CONTRACT v1); map_json is validated with zod in src/lib/story-map.ts and anything invalid shows the empty state, so bad n8n output never breaks the page.
+- Map layout is computed from column + storyline in pure functions (no force layout) and rendered with @xyflow/react lazy-loaded behind ClientOnly; phones get a list view instead of the canvas.
+- The sample map in src/lib/sample-story-map.ts is used only in dev when there is no data.
