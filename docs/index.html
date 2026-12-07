@@ -704,22 +704,33 @@
         </p>
       </div>
       <table class="tbl">
-        <thead><tr><th>From the database, updated 3 Dec 2026</th><th></th></tr></thead>
+        <thead><tr><th>From the database, updated 6 Dec 2026</th><th></th></tr></thead>
         <tbody>
           <tr><td>Accounts created</td>
-              <td>25 &mdash; first on 27 Oct, most recent on 29 Nov</td></tr>
+              <td>25 &mdash; first on 27 Oct, most recent on 29 Nov, none in a week</td></tr>
           <tr><td>Finished onboarding</td>
               <td>19, so six signed up and stopped partway</td></tr>
-          <tr><td>Delivery switched on</td><td>24</td></tr>
+          <tr><td>Delivery switched on</td>
+              <td>23, down one from 24 &mdash; the first person to switch off</td></tr>
           <tr><td>Briefs sent, all time</td>
-              <td><strong>378</strong>, every one with status <code>sent</code> and
+              <td><strong>432</strong>, every one with status <code>sent</code> and
                   still not a single failure</td></tr>
           <tr><td>Story maps stored</td>
-              <td>34, covering all 18 active readers, first written 2 Dec</td></tr>
-          <tr><td>Briefs per day now</td><td>15 to 17, every day</td></tr>
-          <tr><td>Stored preferences</td><td>78 topics and 666 sources</td></tr>
+              <td>87 for 18 readers, up from 34 on 3 Dec &mdash; roughly one a day each</td></tr>
+          <tr><td>Briefs per day now</td><td>18, every day</td></tr>
+          <tr><td>Stored preferences</td><td>82 topics and 702 sources</td></tr>
         </tbody>
       </table>
+      <p>
+        <strong>Between 3 and 6 December, with no new signups and no new code, the
+        stored preferences grew by 36 sources and 4 topics.</strong> Nobody was asked
+        to do that. Existing readers went back into their profile and changed what
+        they get, which is the first evidence on this page of engagement rather than
+        mere delivery &mdash; a brief that arrives and is ignored does not produce
+        edits. In the same window one person switched delivery off, the first to do
+        so. Both numbers are small and neither is instrumented, so they are reported
+        as what they are: a signal, not a measurement.
+      </p>
       <p>
         This is the user evidence the page has been promising since Build 1, and it
         was in Supabase the whole time. Two things follow. The delivery pipeline is
@@ -1244,7 +1255,24 @@
             <strong>missed a pasted service-role JWT</strong> unless the variable
             happened to be named <code>SUPABASE_SERVICE*</code>. A guard that cries
             wolf gets switched off, so a false positive is a real failure and is
-            logged as one. <em>Still to do:</em> spend cap and a timed rollback
+            logged as one.</li>
+          <li><strong>Launch ops, second finding: the live schema has drifted away
+            from the migrations.</strong> Supabase lists seven migrations and every
+            one of them is dated 27 October. Everything added since was applied
+            straight to the live database: the <code>top_stories</code> column behind
+            the homepage, and the <code>story_maps</code> and
+            <code>story_context</code> tables behind the News Map. Rebuilding this
+            database from its migration history would produce a schema missing all
+            three. What makes that worse than an ordinary gap is the defensive
+            parsing this page has praised twice:
+            <code>fetchLatestBriefing()</code> and <code>parseStoryMap()</code> both
+            fail soft and return null, so a rebuilt database would not throw an
+            error &mdash; the homepage and the map would simply be empty, and the
+            daily email would keep arriving as though nothing were wrong. Code
+            written to survive bad data is also code that hides a missing table.
+            Capturing the current schema as a migration is the one piece of launch
+            ops that cannot wait, because it is the difference between a restore and
+            a rebuild. <em>Also still open:</em> a spend cap and a timed rollback
             test.</li>
           <li><strong>Third surface shipped without analytics.</strong> The News Map
             carries no events at all, after the homepage in Build 3 and onboarding in
@@ -1253,7 +1281,9 @@
             states plainly that the product is being steered on delivery reliability
             and the author&rsquo;s own judgement rather than on usage. Pretending it
             will be fixed next week has not been true three times.</li>
-          <li><strong>2-Minute Video &amp; Final Polish:</strong> [Link/embed above]</li>
+          <li><strong>2-minute demo video:</strong>
+            <a href="https://drive.google.com/file/d/1AArcGAiFPVx_F17J_SARlP-zzYYnMRVs/view?usp=sharing">
+            watch the demo</a>.</li>
           <li><strong>Cost &amp; time this week:</strong> $[0.00] &middot; [0] hours</li>
         </ul>
       </div>
