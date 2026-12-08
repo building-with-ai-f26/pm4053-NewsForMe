@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { NewsMap } from "@/components/news-map/news-map";
+import { isDemoEmail } from "@/lib/demo";
+import { parseAbout, FIELDS } from "@/lib/persona";
 import { fetchLatestBriefing, type LatestBriefing } from "@/lib/api";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
@@ -12,6 +14,7 @@ export function HomeTabs() {
   const [briefing, setBriefing] = useState<LatestBriefing | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
+  const [demoBio, setDemoBio] = useState<DemoBio | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -19,6 +22,11 @@ export function HomeTabs() {
       const user = data.user;
       if (!user || cancelled) return;
       setUserId(user.id);
+      if (isDemoEmail(user.email)) {
+        const { data: p } = await supabase.from("profiles").select("full_name,role,about").eq("id", user.id).maybeSingle();
+        if (cancelled) return;
+        setDemoBio({ name: String(p?.full_name ?? "PhD scholar"), role: String(p?.role ?? ""), about: String(p?.about ?? "") });
+      }
       const latest = await fetchLatestBriefing(user.id);
       if (cancelled) return;
       setBriefing(latest);
@@ -29,14 +37,20 @@ export function HomeTabs() {
     };
   }, []);
 
+  const demo = demoBio !== null;
+  const activeTab: Tab = demo ? "news" : tab;
   return (
     <div
       className={cn(
-        tab === "map"
+        activeTab === "map"
           ? "relative left-1/2 w-[min(72rem,calc(100vw-2.5rem))] -translate-x-1/2"
           : "mx-auto w-full max-w-2xl",
       )}
     >
+      {demoBio ? <BioCard bio={demoBio} /> : null}
+      {demo ? (
+        <h2 className="mt-8 text-center text-2xl">Today's top news</h2>
+      ) : (
       <div className="flex justify-center gap-2" role="tablist" aria-label="Your news">
         <TabButton active={tab === "news"} onClick={() => setTab("news")}>
           Today's top news
@@ -45,8 +59,9 @@ export function HomeTabs() {
           My News Map
         </TabButton>
       </div>
+      )}
 
-      {tab === "news" ? (
+      {activeTab === "news" ? (
         <div className="mx-auto mt-6 max-w-2xl rounded-xl border border-border bg-card p-6 shadow-card sm:p-8">
           {!loaded ? (
             <p className="text-sm text-muted-foreground">Loading your stories...</p>
@@ -121,5 +136,40 @@ function TabButton({
     >
       {children}
     </button>
+  );
+}
+
+type DemoBio = { name: string; role: string; about: string };
+
+/** Bio for the demo account, read from its profile. Structured answers show as labeled lines. */
+function BioCard({ bio }: { bio: DemoBio }) {
+  const parsed = parseAbout(bio.about);
+  const rows = parsed?.persona
+    ? FIELDS[parsed.persona]
+        .map((f) => {
+          const v = parsed.fields[f.key];
+          return { label: f.label, value: Array.isArray(v) ? v.join(", ") : (v ?? "") };
+        })
+        .filter((r) => r.value)
+    : [];
+  return (
+    <section aria-label="Bio" className="rounded-xl border border-border bg-card p-6 shadow-card sm:p-8">
+      <div className="text-xs font-bold uppercase tracking-wide text-link">Demo account</div>
+      <h2 className="mt-1 text-2xl">{bio.name}</h2>
+      {bio.role ? <p className="mt-1 text-muted-foreground">{bio.role}</p> : null}
+      {rows.length ? (
+        <dl className="mt-4 space-y-2 font-serif text-[16px]">
+          {rows.map((r) => (
+            <div key={r.label}>
+              <dt className="inline font-sans text-sm font-semibold">{r.label}: </dt>
+              <dd className="inline">{r.value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : bio.about && !parsed ? (
+        <p className="mt-4 font-serif text-[16px] leading-relaxed">{bio.about}</p>
+      ) : null}
+      {parsed?.extra ? <p className="mt-3 font-serif text-[16px] leading-relaxed">{parsed.extra}</p> : null}
+    </section>
   );
 }

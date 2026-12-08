@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { isDemoEmail } from "@/lib/demo";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
@@ -29,6 +30,11 @@ export function LogoMark({ className = "h-8 w-8 text-lg" }: { className?: string
 
 export function SiteHeader() {
   const signedIn = useSignedIn();
+  const [demo, setDemo] = useState(false);
+  useEffect(() => {
+    if (signedIn) supabase.auth.getUser().then(({ data }) => setDemo(isDemoEmail(data.user?.email)));
+    else setDemo(false);
+  }, [signedIn]);
   const navigate = useNavigate();
   async function signOut() {
     await supabase.auth.signOut();
@@ -49,12 +55,14 @@ export function SiteHeader() {
             >
               Home
             </Link>
+            {demo ? null : (
             <Link
               to="/settings"
               className="text-sm font-semibold text-muted-foreground underline decoration-primary decoration-2 underline-offset-4 transition-colors hover:text-foreground"
             >
               Profile
             </Link>
+            )}
             <button
               type="button"
               onClick={signOut}

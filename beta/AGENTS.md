@@ -16,3 +16,4 @@
 - My News Map reads only public.story_maps (written by n8n with MAP CONTRACT v1); map_json is validated with zod in src/lib/story-map.ts and anything invalid shows the empty state, so bad n8n output never breaks the page.
 - Map layout is computed from column + storyline in pure functions (no force layout) and rendered with @xyflow/react lazy-loaded behind ClientOnly; phones get a list view instead of the canvas.
 - The sample map in src/lib/sample-story-map.ts is used only in dev when there is no data.
+- PhD demo account: a shared Supabase user (email in src/lib/demo.ts) signs in with a public password from the login page; for it the homepage shows a bio from its profile plus Today's top news only, and Profile is hidden. Why: demo for visitors without the email flow.
