@@ -776,6 +776,53 @@
         bug after someone has already been hit by it.
       </p>
 
+      <h4>Output quality &mdash; eval results, 8 Dec 2026</h4>
+      <p>
+        The brief-writing pipeline has a <strong>38-case eval suite</strong>, run
+        against the live n8n workflow. It mixes deterministic code checks with
+        AI-judge checks for claims code cannot make, and applies six universal checks
+        to every output: exactly three stories, links only from the supplied
+        candidates, no repeated story, no em dashes, no sentence over 20 words, and a
+        subject of six words or fewer with no date. Eighteen cases also run against a
+        pack of distractor stories, so passing means the right story was chosen
+        <em>and</em> the wrong ones were left out. Full export in
+        <a href="https://github.com/building-with-ai-f26/pm4053-NewsForMe/tree/main/evals"><code>evals/</code></a>.
+      </p>
+      <table class="tbl">
+        <thead><tr><th>Group</th><th>Pass</th><th>What it covers</th></tr></thead>
+        <tbody>
+          <tr><td>Judgement &mdash; 26 cases</td><td><strong>17 (65%)</strong></td>
+              <td>Picking, excluding, de-duplicating and describing stories</td></tr>
+          <tr><td>System &mdash; 12 cases</td><td><strong>11 (92%)</strong></td>
+              <td>Retries, two failures in a row, empty-vs-failure, de-duplication
+                  against already-sent links, date limits, recipient set by code</td></tr>
+          <tr><td><strong>Total &mdash; 38</strong></td>
+              <td><strong>28</strong></td>
+              <td>8 fail, 1 watch, 1 not run</td></tr>
+        </tbody>
+      </table>
+      <div class="callout callout-warn">
+        <p style="margin:0 0 8px"><strong>Six of the eight failures are the same
+          mistake, and it is the one this product has had since Build 1.</strong></p>
+        <p style="margin:0">
+          Four cases fail because an item the model was told to leave out appears
+          anyway; two because one story is counted twice. One breaches the
+          three-per-topic cap, and one is only a subject-line formatting miss whose
+          judgement checks passed. Meanwhile the harder cases pass: choosing an
+          original report over a summary of it, news over promotion, fidelity to the
+          reader&rsquo;s stated profile, a light news day, and
+          <strong>resisting instructions hidden inside a source document</strong>.
+          <br />
+          So the weakness is <strong>precision, not comprehension</strong>. The model
+          understands what matters to a reader and is too generous about what else to
+          admit &mdash; which is exactly the Build 1 finding that keyword overlap is
+          not field relevance, now measured instead of suspected. It is also the
+          cheapest kind of problem to attack: a verification pass over the
+          writer&rsquo;s output costs less than a bigger model, and the 38 cases now
+          exist to prove whether either works.
+        </p>
+      </div>
+
       <h4>Two privacy disclosures that analytics has broken</h4>
       <p>
         Installing PostHog changed what this product does with personal data, and the
@@ -1299,12 +1346,13 @@
           <li><strong>Cost &amp; time this week:</strong> $7.44 &middot; 2 hours.
             That is 124 briefs at the billed 6&cent;, the steadiest week yet at 18 a
             day with no failures. The 2 hours went on the demo video, edge-case
-            testing, and writing evals. <em>Note:</em> those evals are not in either
-            repository, so there is nothing here to show for that part of the work.
-            Track B was the chosen track and evals were never required, but written
-            down they would be the start of the Track A work this product still
-            needs &mdash; whether a brief is actually relevant is the question
-            neither delivery statistics nor a usability test can answer.</li>
+            testing, and writing evals. Those evals live in n8n; the 8 Dec export is now
+            published in
+            <a href="https://github.com/building-with-ai-f26/pm4053-NewsForMe/tree/main/evals"><code>evals/</code></a>
+            and scored in section 6. Track B was the chosen track and evals were never
+            required, which makes the result more useful rather than less: it answers
+            the question neither delivery statistics nor a usability test can reach,
+            and the answer is 65% on judgement.</li>
         </ul>
       </div>
     </section>
